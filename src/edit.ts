@@ -1,9 +1,16 @@
 import { ContentEditable }     from '../../contenteditable/contenteditable.js'
 import { HTMLEditableElement } from '../../contenteditable/contenteditable.js'
 import { Plugin }              from '../../plugin/plugin.js'
+import { PluginOptions }       from '../../plugin/plugin.js'
 import { Table }               from './table.js'
 
+class Options extends PluginOptions
+{
+	control?: (cell: HTMLTableCellElement, column: number) => HTMLElement | null | undefined
+}
+
 let editable:      HTMLEditableElement  | undefined
+let editing:       ReturnType<typeof setTimeout> | undefined
 let selected:      HTMLTableCellElement | undefined
 let selectedStyle: string
 let selectedText:  string
@@ -35,7 +42,7 @@ export class RangeCopy
 
 }
 
-export class TableEdit extends Plugin<Table>
+export class TableEdit extends Plugin<Table, Options>
 {
 	zIndex = '2'
 
@@ -51,7 +58,24 @@ export class TableEdit extends Plugin<Table>
 		table.addEventListener(table.element, 'pointerdown', event => {
 			const cell = this.closestEditableCell(event.target)
 			if (!cell) return
-			this.selectCell(cell)
+
+			const control = this.controlOf(cell)
+			if (control === undefined) {
+				this.selectCell(cell)
+			}
+			else if (control && event.target === cell) {
+				event.preventDefault()
+				control.focus()
+			}
+		})
+		table.addEventListener(table.element, 'focusin', event => {
+			const cell = this.closestEditableCell(event.target)
+			if (!cell || cell === selected || !this.controlOf(cell)) return
+			this.unselectCell()
+			selected = cell
+		})
+		table.onReset.push(() => {
+			if (selected?.closest('table') === table.element) this.unselectCell()
 		})
 	}
 
@@ -72,9 +96,15 @@ export class TableEdit extends Plugin<Table>
 
 	closestEditableCell(target: any)
 	{
-		return (target instanceof Element)
-			? target.closest('table.itrocks > * > tr > *, table.itrocks > * > tr > *') as HTMLTableCellElement ?? undefined
+		const cell = (target instanceof Element)
+			? target.closest<HTMLTableCellElement>('td, th')
 			: undefined
+		return (cell?.closest('table') === this.of.element) ? (cell ?? undefined) : undefined
+	}
+
+	private controlOf(cell: HTMLTableCellElement)
+	{
+		return this.options.control?.(cell, cell.cellIndex)
 	}
 
 	createEditable(selected: HTMLTableCellElement, selectedStyle: CSSStyleDeclaration)
@@ -184,9 +214,18 @@ export class TableEdit extends Plugin<Table>
 		return selected
 	}
 
-	/** Sets selected cell to this cell, and set its content to div[contenteditable] */
+	/** Selects the cell and focuses its control or opens the text editor. */
 	setSelectedCell(cell: HTMLTableCellElement)
 	{
+		const control = this.controlOf(cell)
+		if (control === null) return
+		if (control) {
+			this.unselectCell()
+			selected = cell
+			control.focus()
+			return
+		}
+
 		selected     = cell
 		selectedText = selected.innerHTML
 
@@ -194,15 +233,12 @@ export class TableEdit extends Plugin<Table>
 		selectedStyle             = selected.getAttribute('style') ?? ''
 
 		selected.setAttribute('contenteditable', '')
-		setTimeout(() => {
-			if (!selected) {
-				console.error('cell:', cell)
-				throw 'Unexpected failure: cell was unselected before contenteditable was effective'
-			}
+		editing = setTimeout(() => {
+			editing = undefined
 			const range = new RangeCopy(this.getSelectionRange())
-			selected.removeAttribute('contenteditable')
+			cell.removeAttribute('contenteditable')
 
-			editable = this.createEditable(selected, originSelectedStyle)
+			editable = this.createEditable(cell, originSelectedStyle)
 			this.setSelectionRange(this.inEditable(range) ? range.toRange() : this.editableFullRange(editable))
 		})
 	}
@@ -246,14 +282,21 @@ export class TableEdit extends Plugin<Table>
 
 	unselectCell()
 	{
-		if (!editable || !selected) return
-		editable.editable.deactivate()
-		selected.innerHTML = editable.innerHTML
-		selectedStyle.length
-			? selected.setAttribute('style', selectedStyle)
-			: selected.removeAttribute('style')
-		this.setSelectedText(selected.innerHTML)
-		editable = undefined
+		if (!selected) return
+		if (editing !== undefined) {
+			clearTimeout(editing)
+			editing = undefined
+			selected.removeAttribute('contenteditable')
+		}
+		if (editable) {
+			editable.editable.deactivate()
+			selected.innerHTML = editable.innerHTML
+			selectedStyle.length
+				? selected.setAttribute('style', selectedStyle)
+				: selected.removeAttribute('style')
+			this.setSelectedText(selected.innerHTML)
+			editable = undefined
+		}
 		selected = undefined
 	}
 

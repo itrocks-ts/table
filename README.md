@@ -54,6 +54,25 @@ const table   = tableByElement(element)
 For more advanced usage (plugins, styling, demos), check out the
 [GitHub demo folder](https://github.com/itrocks-ts/table/tree/master/demo).
 
+### Form controls in cells
+
+Use `TableEdit` with a `control` callback to select existing controls already rendered in the cells.
+For example, a form can render an input in its first column and a textarea in its second column.
+
+```ts
+import { TableEdit }       from '@itrocks/table/edit.js'
+import { tableBySelector } from '@itrocks/table/table.js'
+
+tableBySelector('.js-form-table', {
+	plugins: [new TableEdit({
+		control: (cell, column) => cell.querySelector<HTMLElement>(column === 0 ? 'input:not([type=hidden])' : 'textarea')
+	})]
+})
+```
+
+The callback receives the cell and its zero-based index in the row when the cell is selected or receives focus.
+Return its focusable control to keep it in the form, `null` to skip the cell, or `undefined` to use the text editor.
+
 ## API
 
 The public API is intentionally small and focuses on a single `Table`
