@@ -72,6 +72,7 @@ tableBySelector('.js-form-table', {
 
 The callback receives the cell and its zero-based index in the row when the cell is selected or receives focus.
 Return its focusable control to keep it in the form, `null` to skip the cell, or `undefined` to use the text editor.
+Clicking the cell background focuses its control and places the caret at the end of text fields.
 
 ## API
 

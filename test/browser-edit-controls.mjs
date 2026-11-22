@@ -61,7 +61,7 @@ try {
 
 	await page.locator('td').first().click({ position: { x: 3, y: 3 } })
 	assert.equal(await page.evaluate(() => document.activeElement === input), true)
-	await page.keyboard.press('End')
+	assert.equal(await page.evaluate(() => input.selectionStart), 'first'.length)
 	await page.keyboard.type(' row')
 	await page.keyboard.press('Tab')
 	assert.equal(await page.evaluate(() => edit.selected().cellIndex), 1)

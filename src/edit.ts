@@ -66,6 +66,12 @@ export class TableEdit extends Plugin<Table, Options>
 			else if (control && event.target === cell) {
 				event.preventDefault()
 				control.focus()
+				if (
+					((control instanceof HTMLInputElement) || (control instanceof HTMLTextAreaElement))
+					&& (control.selectionEnd !== null)
+				) {
+					control.setSelectionRange(control.value.length, control.value.length)
+				}
 			}
 		})
 		table.addEventListener(table.element, 'focusin', event => {
