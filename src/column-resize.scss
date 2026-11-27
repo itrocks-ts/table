@@ -1,0 +1,12 @@
+table.itrocks {
+
+	&.column-resize-active,
+	&.column-resize-active *,
+	.column-resize-hover {
+		cursor: col-resize !important;
+	}
+
+	&.column-resize-active {
+		user-select: none;
+	}
+}

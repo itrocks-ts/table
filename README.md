@@ -245,6 +245,19 @@ Finds all tables matching the CSS selector and returns the corresponding
 - Implement custom plugins on top of `HasPlugins<Table>` to add domain‑
   specific features (validation, inline actions, totals rows, etc.).
 
+## Resizing columns
+
+Include `column-resize.css` and add `TableColumnResize` from `@itrocks/table/column-resize.js` to a table's plugins.
+Use a rectangular table with an unspanned first header row. Drag the edge of a header cell to change its width and
+double-click it to restore automatic sizing. Columns marked with `data-freeze` on the header or corresponding
+`col` are excluded.
+
+Use `data-column-width` on a header to initialise its width in pixels. The plugin tracks widths across header moves
+and can use an `identify(header)` callback to preserve them across header replacements. Use `isResizable(header)`
+to restrict eligible columns and `isInResizeZone(header, clientY)` to restrict the vertical area within a header cell.
+`onChange(header, width)` receives the final pixel width or `'auto'`. The consumer owns persistence.
+Use `setWidth(header, width)` to apply a value programmatically without emitting a change.
+
 ## Adding columns
 
 Import the public browser entry and stylesheet. Configure `TableColumnAdd` after `TableColumnReorder` and any
