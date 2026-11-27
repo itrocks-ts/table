@@ -106,23 +106,24 @@ export class TableFreeze extends Plugin<Table>
 
 	protected freezeHeadRows()
 	{
-		const table = this.of
-		if (!table.element.tHead?.rows.length) return
-		// Header measurements are in scrolled coordinates after refresh removes the sticky rules.
-		let counter     = 1
-		let top         = .0
-		let previousTop = table.element.getBoundingClientRect().top - table.element.scrollTop
-		table.element.tHead.querySelectorAll<HTMLTableRowElement>(':scope > tr').forEach(row => {
-			const actualTop = row.getBoundingClientRect().top
-			top            += actualTop - previousTop
-			previousTop     = actualTop
+		const table   = this.of
+		const element = table.element
+		const rows    = element.tHead?.rows
+		if (!rows?.length) return
+
+		for (const row of rows) {
+			const counter = row.sectionRowIndex + 1
+			// Layout offsets are already in CSS pixels and unaffected by scrolling or sticky cells.
+			const top = row.offsetParent === element
+				? row.offsetTop
+				: Math.round((row.getBoundingClientRect().top - element.getBoundingClientRect().top)
+					/ (element.currentCSSZoom ?? 1) + element.scrollTop)
 			table.styleSheet.push(`
 				${table.selector} > thead > tr:nth-child(${counter}) > * {
-					top: ${this.position(Math.ceil(top), counter, row.firstElementChild as HTMLTableCellElement, 'top')};
+					top: ${this.position(top, counter, row.firstElementChild as HTMLTableCellElement, 'top')};
 				}
 			`)
-			counter ++
-		})
+		}
 		const zIndex = this.full ? `z-index: ${this.full.row};` : ''
 		table.styleSheet.push(`
 			${table.selector} > thead > tr > * {

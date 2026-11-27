@@ -69,6 +69,10 @@ export class TableFreezeInheritBorder extends Plugin<Table>
 				}
 			`)
 		}
+		// Measure offsets with the same border layout used for later refreshes.
+		if (tableFreeze.columns) {
+			tableFreeze.refresh()
+		}
 	}
 
 	position(position: number, counter: number, colCell: HTMLTableFreezeElement, side: 'bottom'|'left'|'right'|'top')
