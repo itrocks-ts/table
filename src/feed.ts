@@ -24,10 +24,18 @@ export class TableFeed extends Plugin<Table>
 		const container   = loaded.querySelector('tbody > tr')?.parentElement ?? loaded.querySelector('tr')?.parentElement
 		if (!container) return
 
+		const rows: HTMLTableRowElement[] = []
 		while (container.firstChild) {
-			tbody.append(container.firstChild)
+			const node = container.firstChild
+			tbody.append(node)
+			if (node instanceof HTMLTableRowElement) {
+				rows.push(node)
+			}
 		}
 		this.observe()
+		if (rows.length) {
+			table.dispatchEvent(new CustomEvent('table-feed', { detail: { rows } }))
+		}
 	}
 
 	fieldSelector(fields: string)

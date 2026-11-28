@@ -74,6 +74,23 @@ The callback receives the cell and its zero-based index in the row when the cell
 Return its focusable control to keep it in the form, `null` to skip the cell, or `undefined` to use the text editor.
 Clicking the cell background focuses its control and places the caret at the end of text fields.
 
+### Loading more rows
+
+Add the `TableFeed` plugin and set `data-feed` on the table to the URL that returns the next batch as an HTML table.
+The table emits a `table-feed` event once after inserting each non-empty batch. The event's `detail.rows` array
+contains the inserted `HTMLTableRowElement` instances in DOM order.
+
+```js
+import { TableFeed }      from '@itrocks/table/feed.js'
+import { tableByElement } from '@itrocks/table/table.js'
+
+const element = document.querySelector('table[data-feed]')
+element.addEventListener('table-feed', ({ detail: { rows } }) => {
+	console.log('Rows added', rows)
+})
+tableByElement(element, { plugins: [TableFeed] })
+```
+
 ## API
 
 The public API is intentionally small and focuses on a single `Table`

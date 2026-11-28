@@ -2,6 +2,65 @@ import assert        from 'node:assert/strict'
 import { test }      from 'node:test'
 import { TableFeed } from '../feed.js'
 
+test('feed announces each non-empty batch from the table after inserting its rows', async () => {
+	const originalDocument = globalThis.document
+	const originalFetch    = globalThis.fetch
+	const originalRow      = globalThis.HTMLTableRowElement
+	const Row              = class {}
+	const initial          = new Row()
+	const first            = new Row()
+	const second           = new Row()
+	const third            = new Row()
+	const whitespace       = { textContent: '\n' }
+	const children         = [initial]
+	const batches          = [[first, whitespace, second], [], [third]]
+	let   pending          = []
+	const tbody            = {
+		append: node => {
+			assert.equal(pending.shift(), node)
+			children.push(node)
+		},
+		clientHeight: 30,
+		querySelectorAll: () => children.filter(node => node instanceof Row)
+	}
+	const container = { get firstChild() { return pending[0] } }
+	const table     = Object.assign(new EventTarget(), {
+		dataset:       { feed: 'https://example.test/entries/list' },
+		querySelector: () => tbody
+	})
+	const events = []
+	table.addEventListener('table-feed', event => {
+		events.push({ children: [...children], rows: event.detail.rows, target: event.target })
+	})
+
+	globalThis.HTMLTableRowElement = Row
+	globalThis.document = { createElement: () => ({
+		querySelector: () => pending.length ? { parentElement: container } : null
+	}) }
+	globalThis.fetch = async () => {
+		pending = batches.shift()
+		return { text: async () => '' }
+	}
+	try {
+		const feed = new TableFeed()
+		feed.of = { element: table }
+		feed.observe = () => {}
+		await feed.feed()
+		await feed.feed()
+		await feed.feed()
+
+		assert.deepEqual(events, [
+			{ children: [initial, first, whitespace, second], rows: [first, second], target: table },
+			{ children: [initial, first, whitespace, second, third], rows: [third], target: table }
+		])
+	}
+	finally {
+		globalThis.document            = originalDocument
+		globalThis.fetch               = originalFetch
+		globalThis.HTMLTableRowElement = originalRow
+	}
+})
+
 test('feed sends declared fields with exact, prefix and suffix selectors', async () => {
 	const originalCSS      = globalThis.CSS
 	const originalDocument = globalThis.document
