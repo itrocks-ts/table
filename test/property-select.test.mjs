@@ -43,7 +43,13 @@ function fixture()
 	}
 	const rows = [makeRow(['a', 'b'], 'TH'), makeRow(['A1', 'B1']), makeRow(['A2', 'B2'])]
 	for (const cell of rows[0].cells) cell.dataset.columnId = cell.name
-	const element = { parentElement: null, rows, tHead: { rows: [rows[0]] }, querySelector: () => null, querySelectorAll: () => [] }
+	const element = Object.assign(new EventTarget(), {
+		parentElement:    null,
+		querySelector:    () => null,
+		querySelectorAll: () => [],
+		rows,
+		tHead: { rows: [rows[0]] }
+	})
 	const reorder = new TableColumnReorder()
 	const addition = new TableColumnAdd({ onChange: change => events.push(change) })
 	reorder.scrollContainer = () => undefined
@@ -51,7 +57,18 @@ function fixture()
 	addition.of = reorder.of = table
 	addition.init()
 	const content = label => ({ header: makeCell(label, 'TH'), cells: [makeCell(label + '1'), makeCell(label + '2')] })
-	return { addition, content, events, rows, reset: () => { for (const listener of listeners) listener() } }
+	return {
+		addition,
+		content,
+		element,
+		events,
+		rows,
+		reset() {
+			for (const listener of listeners) {
+				listener()
+			}
+		}
+	}
 }
 
 function deferred()
@@ -64,10 +81,20 @@ function deferred()
 test('asynchronous values replace placeholders after a distinct commit and rapid clicks deduplicate', async () => {
 	const f = fixture()
 	try {
-		const data = deferred()
-		let creates = 0
-		const source = { id: 'opaque.id/7', create: () => { creates ++; return f.content('pending') },
-			load: () => data.promise }
+		const changes = []
+		f.element.addEventListener('table-column-change', event => {
+			changes.push(event.detail.cells.map(cell => cell.name))
+		})
+		const data   = deferred()
+		let   creates = 0
+		const source = {
+			create: () => {
+				creates ++
+				return f.content('pending')
+			},
+			id:   'opaque.id/7',
+			load: () => data.promise
+		}
 		assert.deepEqual(await Promise.all([f.addition.add(source), f.addition.add(source)]), ['added', 'existing'])
 		assert.equal(creates, 1)
 		assert.deepEqual(f.events.map(event => event.state), ['provisional', 'committed'])
@@ -78,8 +105,14 @@ test('asynchronous values replace placeholders after a distinct commit and rapid
 		await Promise.resolve()
 		assert.deepEqual(f.rows.map(row => row.cells[2].name), ['loaded', 'loaded1', 'loaded2'])
 		assert.deepEqual(f.events.map(event => event.state), ['provisional', 'committed', 'loaded'])
+		assert.deepEqual(changes, [
+			['pending', 'pending1', 'pending2'],
+			['pending', 'loaded', 'pending1', 'loaded1', 'pending2', 'loaded2']
+		])
 	}
-	finally { f.reset() }
+	finally {
+		f.reset()
+	}
 })
 
 test('cancel aborts an uncooperative load and prevents late DOM resurrection', async () => {

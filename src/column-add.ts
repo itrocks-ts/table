@@ -1,5 +1,6 @@
 import { Plugin }                 from '../../plugin/plugin.js'
 import { PluginOptions }          from '../../plugin/plugin.js'
+import { notifyColumnChange }     from './column-change.js'
 import type { ColumnDragOptions } from './column-reorder.js'
 import type { PointerSample }     from './column-reorder.js'
 import { TableColumnReorder }     from './column-reorder.js'
@@ -227,10 +228,16 @@ export class TableColumnAdd extends Plugin<Table, TableColumnAddOptions>
 				state = 'cancelled'
 				abort.abort()
 				this.pending.delete(source.id)
-				if (existing) this.reorder.moveColumn(entry.content.header, entry.initial)
+				if (existing) {
+					this.reorder.moveColumn(entry.content.header, entry.initial)
+				}
 				else {
-					for (const cell of [entry.content.header, ...entry.content.cells]) cell.remove()
+					const cells = [entry.content.header, ...entry.content.cells]
+					for (const cell of cells) {
+						cell.remove()
+					}
 					entry.col?.remove()
+					notifyColumnChange(this.of.element, cells)
 				}
 				this.refresh()
 				this.notify(entry, 'cancelled')
@@ -276,8 +283,11 @@ export class TableColumnAdd extends Plugin<Table, TableColumnAddOptions>
 		}
 		this.mark(entry, 'provisional', true)
 		this.refresh()
+		notifyColumnChange(this.of.element, [content.header, ...content.cells])
 		this.notify(entry, 'provisional')
-		if (source.load) ready = this.load(entry)
+		if (source.load) {
+			ready = this.load(entry)
+		}
 		return transaction
 	}
 
@@ -474,8 +484,13 @@ export class TableColumnAdd extends Plugin<Table, TableColumnAddOptions>
 				}, 100)
 			}
 
-			if (!removing && entry.effects && entry.transaction.state === 'committed'
-				&& this.isLastColumn(content.header)) this.scrollToEnd()
+			if (
+				!removing && entry.effects && (entry.transaction.state === 'committed')
+				&& this.isLastColumn(content.header)
+			) {
+				this.scrollToEnd()
+			}
+			notifyColumnChange(this.of.element, pairs.flat())
 			this.notify(entry, 'loaded')
 		}
 		catch (error) {

@@ -281,6 +281,10 @@ Import the public browser entry and stylesheet. Configure `TableColumnAdd` after
 freeze plugins. The addition plugin consumes opaque string ids and callback-rendered cells; it has no dependency on
 business objects, selectors, routes or storage.
 
+Listen for `table-column-change` on the table element to receive the cells inserted, replaced or removed by the
+column plugins. `event.detail.cells` contains the affected header and body or footer cells. A replacement includes
+both the previous and replacement cells.
+
 ```ts
 import { TableColumnAdd }     from '@itrocks/table/column-add.js'
 import { TableColumnReorder } from '@itrocks/table/column-reorder.js'

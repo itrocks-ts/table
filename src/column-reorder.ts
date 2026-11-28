@@ -1,6 +1,7 @@
-import { Plugin }        from '../../plugin/plugin.js'
-import { PluginOptions } from '../../plugin/plugin.js'
-import { Table }         from './table.js'
+import { Plugin }             from '../../plugin/plugin.js'
+import { PluginOptions }      from '../../plugin/plugin.js'
+import { notifyColumnChange } from './column-change.js'
+import { Table }              from './table.js'
 
 export type ColumnDragOptions = { adding?: boolean; onReveal?(): void; removal?: boolean }
 export type PointerSample = { pointerId: number; pointerType: string; clientX: number; clientY: number }
@@ -133,14 +134,25 @@ export class TableColumnReorder extends Plugin<Table, TableColumnReorderOptions>
 	/** Remove a reorderable column without committing a header gesture or invoking its callbacks. */
 	removeColumn(header: HTMLTableCellElement): boolean
 	{
-		if (this.drag || this.press) throw new Error('A header interaction is active')
-		if (header.parentElement !== this.triggerRow() || !(this.options.isReorderable?.(header) ?? true))
-			return false
-		const index = header.cellIndex
+		if (this.drag || this.press) {
+			throw new Error('A header interaction is active')
+		}
+		if ((header.parentElement !== this.triggerRow()) || !(this.options.isReorderable?.(header) ?? true)) return false
+		const index  = header.cellIndex
 		const column = this.of.element.querySelectorAll<HTMLTableColElement>(':scope > colgroup > col')[index]
-		for (const row of this.rows()) row.cells[index]?.remove()
-		column?.remove()
+
+		this.removeCells(index, column)
 		return true
+	}
+
+	private removeCells(index: number, column?: HTMLTableColElement)
+	{
+		const cells = this.rows().map(row => row.cells[index]).filter(Boolean)
+		for (const cell of cells) {
+			cell.remove()
+		}
+		column?.remove()
+		notifyColumnChange(this.of.element, cells)
 	}
 
 	/** Retain the active gesture when asynchronous rendering replaces one of its cells. */
@@ -170,10 +182,7 @@ export class TableColumnReorder extends Plugin<Table, TableColumnReorderOptions>
 		if (!commit && changed) this.move(drag, drag.initial)
 		const removed = (commit && drag.remove) || (!commit && drag.adding)
 		if (removed) {
-			for (const row of this.rows()) {
-				row.cells[drag.index]?.remove()
-			}
-			drag.col?.remove()
+			this.removeCells(drag.index, drag.col)
 		}
 		for (const cell of drag.cells) {
 			cell.classList.remove('adding', 'column-reorder', 'moving', 'removing')

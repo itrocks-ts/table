@@ -44,9 +44,9 @@ function fixture(options = {}, names = ['select', 'name', 'email'])
 		}))
 		return row
 	}
-	const rows = [makeRow(), makeRow(), makeRow()]
-	const calls = []
-	const element = {
+	const rows    = [makeRow(), makeRow(), makeRow()]
+	const calls   = []
+	const element = Object.assign(new EventTarget(), {
 		rows,
 		tHead: { rows: [rows[0]] },
 		parentElement: null,
@@ -55,7 +55,7 @@ function fixture(options = {}, names = ['select', 'name', 'email'])
 		setPointerCapture() {},
 		hasPointerCapture: () => true,
 		releasePointerCapture() {}
-	}
+	})
 	const reorder = new TableColumnReorder({
 		isReorderable: header => header.name !== 'select',
 		onRemove: header => calls.push(['remove', header.name]),
