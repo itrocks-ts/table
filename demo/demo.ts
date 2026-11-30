@@ -125,16 +125,18 @@ function createOptions()
 		}
 		if (plugin.when) {
 			const condition = document.createElement('span')
+			const names     = plugin.when.join(' and ')
 			condition.className   = 'visually-hidden'
-			condition.textContent = ` Toggles ${plugin.when.join(' and ')}. Enabled automatically when both are active.`
+			condition.textContent = ` Checking enables ${names}. Unchecking disables them and plugins that require them.`
 			description.append(condition)
 			item.title = condition.textContent.trim()
 		}
 		input.addEventListener('change', () => {
-			for (const target of plugin.when ?? [name]) {
-				if (!explicit.delete(target)) {
-					explicit.add(target)
-				}
+			if (plugin.when) {
+				toggleCompatibility(plugin.when, input.checked)
+			}
+			else if (!explicit.delete(name)) {
+				explicit.add(name)
 			}
 			void update()
 		})
@@ -219,6 +221,25 @@ function showRecord(reference: string)
 	button?.setAttribute('aria-label', `View details for ${displayReference}`)
 	button?.focus({ preventScroll: true })
 	dialog.showModal()
+}
+
+function toggleCompatibility(requirements: readonly string[], checked: boolean)
+{
+	if (checked) {
+		for (const name of requirements) {
+			if (!active.has(name)) {
+				explicit.add(name)
+			}
+		}
+		return
+	}
+
+	for (const name of explicit) {
+		const enabled = activePlugins(new Set([name]))
+		if (requirements.some(requirement => enabled.has(requirement))) {
+			explicit.delete(name)
+		}
+	}
 }
 
 function togglePlugins()
