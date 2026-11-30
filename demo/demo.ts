@@ -85,6 +85,7 @@ function createOptions()
 		label.textContent       = name
 
 		if (plugin.when) {
+			badge.textContent = 'Needed'
 			label.dataset.compatibility = plugin.initials
 			label.replaceChildren(...Array.from(name, letter => {
 				if (!plugin.initials.includes(letter)) return letter
