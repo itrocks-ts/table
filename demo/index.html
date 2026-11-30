@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>table demo</title>
+	<link rel="stylesheet" href="./dist/demo.css">
+	<link rel="stylesheet" href="./dist/column-add.css">
+	<link rel="stylesheet" href="./dist/column-resize.css">
+	<script type="importmap">
+		{ "imports": { "@itrocks/table/": "./dist/table/" } }
+	</script>
+	<script type="module" src="./dist/demo.js"></script>
+</head>
+<body>
+	<main>
+		<header class="intro">
+			<h1><a href="https://www.npmjs.com/package/@itrocks/table">table</a></h1>
+		</header>
+		<div class="workspace">
+			<aside class="panel plugins" aria-labelledby="plugins-title">
+				<h2 id="plugins-title">
+					<label class="plugin-heading">
+						<input id="toggle-plugins" type="checkbox" aria-controls="plugin-options compatibility-options">
+						Plugins
+					</label>
+				</h2>
+				<div class="plugin-tree">
+					<ul aria-labelledby="plugins-title">
+						<li>
+							<div class="tree-root" id="table-module">Table</div>
+							<ul id="plugin-options" aria-labelledby="table-module"></ul>
+						</li>
+					</ul>
+					<section class="compatibility" aria-labelledby="compatibility-title">
+						<h3 id="compatibility-title">Compatibility plugins</h3>
+						<ul id="compatibility-options" aria-labelledby="compatibility-title"></ul>
+					</section>
+				</div>
+				<template id="plugin-option">
+					<li>
+						<label>
+							<input type="checkbox">
+							<span>
+								<strong class="plugin-name"></strong>
+								<span class="description"></span>
+							</span>
+							<span class="automatic" hidden>Auto</span>
+						</label>
+					</li>
+				</template>
+			</aside>
+			<div class="example">
+				<section class="panel preview" aria-labelledby="preview-title">
+					<header>
+						<h2 id="preview-title">Workshop inventory</h2>
+						<button id="reset" type="button" disabled>Reset</button>
+					</header>
+					<div class="table-tools">
+						<div class="feed-controls">
+							<span id="row-count" role="status">8 items</span>
+							<span id="feed-status" role="status"></span>
+							<button id="retry-feed" type="button" hidden>Retry</button>
+						</div>
+						<button id="add-location" type="button" hidden>Add Location</button>
+					</div>
+					<div class="table-frame">
+						<table id="inventory" class="inventory" data-feed="./feed.html" tabindex="0"
+							aria-labelledby="preview-title">
+							<thead>
+								<tr>
+									<th scope="col" data-column-id="reference" data-freeze>Ref.</th>
+									<th scope="col" data-column-id="name">Equipment</th>
+									<th scope="col" data-column-id="state">Status</th>
+									<th scope="col" data-column-id="quantity">Qty</th>
+									<th scope="col" data-column-id="workbench">Work area</th>
+									<th scope="col" data-column-id="steward">Contact</th>
+									<th scope="col" data-column-id="record" data-freeze>Details</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr data-equipment="AT-101" data-storage="A-01"
+									data-note="Spare blades are in the case.">
+									<th scope="row" data-column-id="reference" data-lock>AT-101</th>
+									<td data-column-id="name">Jigsaw</td>
+									<td data-column-id="state">Available</td>
+									<td data-column-id="quantity">3</td>
+									<td data-column-id="workbench">Woodworking</td>
+									<td data-column-id="steward">Émile</td>
+									<td data-column-id="record" data-href="AT-101">
+										<button type="button" data-record aria-label="View details for AT-101" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-102" data-storage="B-02"
+									data-note="The case contains two batteries.">
+									<th scope="row" data-column-id="reference" data-lock>AT-102</th>
+									<td data-column-id="name">Cordless drill</td>
+									<td data-column-id="state">On loan</td>
+									<td data-column-id="quantity">2</td>
+									<td data-column-id="workbench">Assembly</td>
+									<td data-column-id="steward">Nora</td>
+									<td data-column-id="record" data-href="AT-102">
+										<button type="button" data-record aria-label="View details for AT-102" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-103" data-storage="A-03"
+									data-note="Use 125 mm sanding discs.">
+									<th scope="row" data-column-id="reference" data-lock>AT-103</th>
+									<td data-column-id="name">Orbital sander</td>
+									<td data-column-id="state">Available</td>
+									<td data-column-id="quantity">4</td>
+									<td data-column-id="workbench">Finishing</td>
+									<td data-column-id="steward">Malo</td>
+									<td data-column-id="record" data-href="AT-103">
+										<button type="button" data-record aria-label="View details for AT-103" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-104" data-storage="C-01"
+									data-note="The wrench is attached to the base.">
+									<th scope="row" data-column-id="reference" data-lock>AT-104</th>
+									<td data-column-id="name">Swivel vise</td>
+									<td data-column-id="state">Available</td>
+									<td data-column-id="quantity">2</td>
+									<td data-column-id="workbench">Metalworking</td>
+									<td data-column-id="steward">Lina</td>
+									<td data-column-id="record" data-href="AT-104">
+										<button type="button" data-record aria-label="View details for AT-104" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-105" data-storage="D-04"
+									data-note="The test leads are in the pouch.">
+									<th scope="row" data-column-id="reference" data-lock>AT-105</th>
+									<td data-column-id="name">Digital multimeter</td>
+									<td data-column-id="state">On loan</td>
+									<td data-column-id="quantity">3</td>
+									<td data-column-id="workbench">Electrical</td>
+									<td data-column-id="steward">Samir</td>
+									<td data-column-id="record" data-href="AT-105">
+										<button type="button" data-record aria-label="View details for AT-105" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-106" data-storage="A-05"
+									data-note="The filter is being replaced.">
+									<th scope="row" data-column-id="reference" data-lock>AT-106</th>
+									<td data-column-id="name">Dust extractor</td>
+									<td data-column-id="state">Under maintenance</td>
+									<td data-column-id="quantity">1</td>
+									<td data-column-id="workbench">Woodworking</td>
+									<td data-column-id="steward">Émile</td>
+									<td data-column-id="record" data-href="AT-106">
+										<button type="button" data-record aria-label="View details for AT-106" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-107" data-storage="B-03"
+									data-note="Takes 11 mm glue sticks.">
+									<th scope="row" data-column-id="reference" data-lock>AT-107</th>
+									<td data-column-id="name">Glue gun</td>
+									<td data-column-id="state">Available</td>
+									<td data-column-id="quantity">5</td>
+									<td data-column-id="workbench">Assembly</td>
+									<td data-column-id="steward">Nora</td>
+									<td data-column-id="record" data-href="AT-107">
+										<button type="button" data-record aria-label="View details for AT-107" disabled>View</button>
+									</td>
+								</tr>
+								<tr data-equipment="AT-108" data-storage="C-02"
+									data-note="Check that the tripod is included before lending.">
+									<th scope="row" data-column-id="reference" data-lock>AT-108</th>
+									<td data-column-id="name">Laser level</td>
+									<td data-column-id="state">Available</td>
+									<td data-column-id="quantity">2</td>
+									<td data-column-id="workbench">Layout</td>
+									<td data-column-id="steward">Lina</td>
+									<td data-column-id="record" data-href="AT-108">
+										<button type="button" data-record aria-label="View details for AT-108" disabled>View</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					<p id="preview-error" role="alert" hidden></p>
+				</section>
+				<section class="panel source" aria-labelledby="source-title">
+					<header>
+						<h2 id="source-title">Source code</h2>
+						<div class="source-controls">
+							<button id="source-language" type="button" role="switch" aria-checked="false"
+								aria-label="Show TypeScript" disabled>
+								<span aria-hidden="true">JS</span>
+								<span aria-hidden="true">TS</span>
+							</button>
+							<button id="copy" type="button" disabled>Copy</button>
+						</div>
+					</header>
+					<pre aria-labelledby="source-title" tabindex="0"><code id="source-code"></code></pre>
+					<span id="copy-status" class="visually-hidden" role="status"></span>
+				</section>
+			</div>
+		</div>
+	</main>
+	<dialog id="equipment-record" aria-labelledby="equipment-title">
+		<form method="dialog">
+			<header>
+				<h2 id="equipment-title">Equipment details</h2>
+				<button>Close</button>
+			</header>
+			<p id="equipment-reference"></p>
+			<p id="equipment-note"></p>
+		</form>
+	</dialog>
+</body>
+</html>

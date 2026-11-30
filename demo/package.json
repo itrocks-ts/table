@@ -1,0 +1,18 @@
+{
+	"dependencies": {
+		"@itrocks/contenteditable": "^0.1.2",
+		"@itrocks/plugin": "^0.1.6",
+		"prismjs": "^1.30.0"
+	},
+	"devDependencies": {
+		"@types/prismjs": "^1.26.6",
+		"esbuild": "^0.28.2",
+		"sass": "^1.108.2",
+		"typescript": "^7.0.2"
+	},
+	"private": true,
+	"scripts": {
+		"build": "tsc && node build.mjs",
+		"start": "tsc && node build.mjs --serve"
+	}
+}

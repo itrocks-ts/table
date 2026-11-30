@@ -51,8 +51,21 @@ const element = document.querySelector('table#users') as HTMLTableElement
 const table   = tableByElement(element)
 ```
 
-For more advanced usage (plugins, styling, demos), check out the
-[GitHub demo folder](https://github.com/itrocks-ts/table/tree/master/demo).
+### Interactive demo
+
+The [workshop inventory](demo/) lets you enable each built-in plugin, try it on the same table and copy the
+corresponding JavaScript or TypeScript configuration.
+
+Build the demo from a source checkout.
+
+```sh
+cd demo
+npm ci
+npm run build
+```
+
+Open `demo/` through your existing HTTP server. You can also serve `demo/dist/` on its own as a static site.
+For a local preview server, run `npm start` from `demo/` and open the printed URL.
 
 ### Form controls in cells
 
@@ -306,8 +319,8 @@ const result = await addition.add({
 ```
 
 Include `<link rel="stylesheet" href="/node_modules/@itrocks/table/column-add.css">` in the consuming document,
-adapting its public URL to your asset host. See [the standalone fixture](demo/column-add.html) for asynchronous values,
-retry, reset, sorting and frozen columns. The fixture is development material and is excluded from the package tarball.
+adapting its public URL to your asset host. In the [interactive demo](demo/), enable `TableColumnAdd` and use the
+button above the inventory to add or reveal the storage location column.
 
 `ColumnSource.create(): ColumnContent` supplies one detached header and one detached cell for every other table row,
 in DOM order, including footer rows. Addition supports rectangular tables with exactly one header row and no spans.
