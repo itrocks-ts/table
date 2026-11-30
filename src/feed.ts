@@ -19,8 +19,12 @@ export class TableFeed extends Plugin<Table>
 		const visibleRows = Math.ceil(tbody.clientHeight / offset)
 		const requestInit = { headers: { 'xhr-info': JSON.stringify({ visibleRows }) } }
 
-		const loaded      = document.createElement('div')
-		loaded.innerHTML  = await (await fetch(offsetUrl, requestInit)).text()
+		const response = await fetch(offsetUrl, requestInit)
+		if (!response.ok) {
+			throw new Error(`Table feed request failed (${response.status})`)
+		}
+		const loaded     = document.createElement('div')
+		loaded.innerHTML = await response.text()
 		const container   = loaded.querySelector('tbody > tr')?.parentElement ?? loaded.querySelector('tr')?.parentElement
 		if (!container) return
 
@@ -62,10 +66,10 @@ export class TableFeed extends Plugin<Table>
 		if (!lastCell) return
 
 		this.observer?.disconnect()
-		this.observer = new IntersectionObserver(
-			async entries => entries[0].isIntersecting && this.feed(),
-			{ root: table, threshold: .1 }
-		)
+		this.observer = new IntersectionObserver(entries => {
+			if (!entries[0]?.isIntersecting) return
+			void this.feed().catch(error => console.error(error))
+		}, { root: table, threshold: .1 })
 		this.observer.observe(lastCell)
 	}
 

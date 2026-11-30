@@ -55,8 +55,8 @@ export class TableEditMove extends Plugin<Table>
 		let   siblingRow = row[elementSibling] ?? undefined
 		if (!siblingRow) {
 			const section        = row.closest('tbody, tfoot, thead') as HTMLTableSectionElement
-			const siblingSection = section[elementSibling] as HTMLTableSectionElement ?? undefined
-			siblingRow           = siblingSection[elementChild] ?? undefined
+			const siblingSection = section[elementSibling] as HTMLTableSectionElement | null
+			siblingRow           = siblingSection?.[elementChild] ?? undefined
 		}
 		if (siblingRow) {
 			const selector = ':scope > :nth-child(' + (this.of.cellColumnNumber(selected) + 1).toString() + ')'

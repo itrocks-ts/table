@@ -38,11 +38,14 @@ export class TableEditFreezeHide extends Plugin<Table>
 	addEditableEventListeners(editable: HTMLEditableElement)
 	{
 		zIndex.back = false
-		this.autoHide()
-		const goAhead = () => this.goAhead()
-		editable.addEventListener('keydown', goAhead)
-		editable.addEventListener('keyup',   goAhead)
-		editable.addEventListener('click',   goAhead)
+		const refresh = () => {
+			if (this.tableEdit.editable() === editable) {
+				this.autoHide()
+			}
+		}
+		// TableEdit stores the new editor after the wrapped creation returns.
+		queueMicrotask(refresh)
+		editable.addEventListener('input', refresh)
 		return editable
 	}
 

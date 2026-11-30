@@ -173,13 +173,22 @@ export class TableFreeze extends Plugin<Table>
 	protected freezeRightColumns()
 	{
 		if (!this.rightColumnCount) return
-		const table = this.of
+		const table     = this.of
+		const element   = table.element
+		const rect      = element.getBoundingClientRect()
+		const zoom      = element.currentCSSZoom ?? 1
+		const ownScroll = (element.scrollWidth > element.clientWidth)
+			&& ['auto', 'overlay', 'scroll', 'hidden'].includes(getComputedStyle(element).overflowX)
 		const bodySel:   string[] = []
 		const cornerSel: string[] = []
-		let counter = 1, right = .0, previousRight = table.element.getBoundingClientRect().right
+		let   counter       = 1
+		let   right         = .0
+		let   previousRight = ownScroll
+			? rect.left + ((element.clientLeft + element.scrollWidth - element.scrollLeft) * zoom)
+			: rect.right
 		for (const colCell of Array.from(this.columns).reverse().slice(0, this.rightColumnCount)) {
 			const actualRight = colCell.getBoundingClientRect().right
-			right            += previousRight - actualRight
+			right            += (previousRight - actualRight) / zoom
 			previousRight     = actualRight
 			table.styleSheet.push(`
 				${table.selector} > * > tr > :nth-last-child(${counter}) {

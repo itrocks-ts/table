@@ -51,6 +51,7 @@ export class TableEdit extends Plugin<Table, Options>
 		const table = this.of
 		table.styleSheet.push(`
 			${table.selector} > * > tr > * > div[contenteditable] {
+				overflow: hidden;
 				position: relative;
 				z-index: ${this.zIndex};
 			}
@@ -119,31 +120,22 @@ export class TableEdit extends Plugin<Table, Options>
 		const editable        = contentEditable.element
 
 		editable.innerHTML = selected.innerHTML
-		selected.innerHTML = ''
-		const height = getComputedStyle(selected).height
-		if (!contentEditable.value().includes(contentEditable.br()))
-			editable.style.lineHeight  = height
-		editable.style.minHeight     = height
-		editable.style.paddingBottom = selectedStyle.paddingBottom
-		editable.style.paddingLeft   = selectedStyle.paddingLeft
-		editable.style.paddingRight  = selectedStyle.paddingRight
-		editable.style.paddingTop    = selectedStyle.paddingTop
+		selected.replaceChildren()
 
-		editable.addEventListener('input', event =>
-		{
-			const editable        = event.target as HTMLEditableElement
-			const contentEditable = editable.editable
-			const text            = contentEditable.value()
-			if (text.includes(contentEditable.br())) {
-				if ('lineHeight' in editable.style) {
-					editable.style.removeProperty('line-height')
-				}
-			}
-			else {
-				editable.style.lineHeight ??= editable.style.minHeight
-			}
-			this.setSelectedText(text)
-		})
+		editable.style.boxSizing      = 'border-box'
+		editable.style.minHeight      = `${selected.clientHeight}px`
+		editable.style.paddingBottom = selectedStyle.paddingBottom
+		editable.style.paddingLeft    = selectedStyle.paddingLeft
+		editable.style.paddingRight   = selectedStyle.paddingRight
+		editable.style.paddingTop     = selectedStyle.paddingTop
+		if (selectedStyle.verticalAlign === 'bottom') {
+			editable.style.alignContent = 'end'
+		}
+		else if (selectedStyle.verticalAlign === 'middle') {
+			editable.style.alignContent = 'center'
+		}
+
+		editable.addEventListener('input', () => this.setSelectedText(contentEditable.value()))
 
 		selected.replaceChildren(editable)
 		selected.style.padding = '0'

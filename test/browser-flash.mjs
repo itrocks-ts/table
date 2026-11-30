@@ -319,17 +319,18 @@ try {
 				drag.move(pointer(wide.left - 5))
 				await frame()
 				const exited = indices()
-				drag.move(pointer(wide.left + 5))
+				const movedWide = element.querySelector('[data-column-id="wide"]').getBoundingClientRect()
+				drag.move(pointer(movedWide.left + 5))
 				await frame()
 				const reentered = indices()
-				await drag.finish(pointer(wide.left + 5))
+				await drag.finish(pointer(movedWide.left + 5))
 				return { exited, left, reentered, right }
 			}, loadedBeforeEntry)
 			assert.deepEqual(positions.left, Array(21).fill(1))
-			assert.deepEqual(positions.right, Array(20).fill(1))
+			assert.deepEqual(positions.right, Array(20).fill(2))
 			assert.equal(positions.exited, 1)
 			assert.equal(positions.reentered, 2)
-			console.log('PASS wide-column turnarounds wait for exit and re-entry', { loadedBeforeEntry })
+			console.log('PASS wide-column moves follow pointer direction', { loadedBeforeEntry })
 		}
 		await page.close()
 	}

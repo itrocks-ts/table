@@ -311,7 +311,7 @@ test('external existing movement cancels outside and never calls header deletion
 		const reorder = f.addition.of.plugins.TableColumnReorder
 		reorder.options.onRemove = () => assert.fail('External drag removed a column')
 		const source = { id: 'a', create: () => assert.fail('Existing column recreated') }
-		const moved = f.addition.beginExternal(source, point(600))
+		const moved = f.addition.beginExternal(source, point(-20))
 		moved.move(point(180))
 		assert.equal(await moved.finish(point(180)), 'moved')
 		assert.deepEqual(f.rows[0].cells.map(cell => cell.name), ['b', 'a'])

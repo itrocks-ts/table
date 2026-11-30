@@ -86,6 +86,14 @@ export class TableColumnResize extends Plugin<Table, TableColumnResizeOptions>
 		const table = this.of
 		const element = table.element
 		const capture = { capture: true }
+		if (!table.plugins.TableColumnReorder) {
+			// Reserve horizontal touch gestures for resizing before the pointer goes down.
+			table.styleSheet.push(`
+				${table.selector} > thead > tr:first-child > :is(th, td):not([data-freeze]) {
+					touch-action: pan-y pinch-zoom;
+				}
+			`)
+		}
 		this.widths.clear()
 		this.sync()
 		const observer = new MutationObserver(records => {

@@ -39,7 +39,7 @@ test('feed announces each non-empty batch from the table after inserting its row
 	}) }
 	globalThis.fetch = async () => {
 		pending = batches.shift()
-		return { text: async () => '' }
+		return { ok: true, text: async () => '' }
 	}
 	try {
 		const feed = new TableFeed()
@@ -58,6 +58,25 @@ test('feed announces each non-empty batch from the table after inserting its row
 		globalThis.document            = originalDocument
 		globalThis.fetch               = originalFetch
 		globalThis.HTMLTableRowElement = originalRow
+	}
+})
+
+test('feed rejects an unsuccessful response before parsing its content', async () => {
+	const originalFetch = globalThis.fetch
+	const tbody        = { clientHeight: 30, querySelectorAll: () => [{}] }
+	const feed         = new TableFeed()
+	feed.of = {
+		element: {
+			dataset: { feed: 'https://example.test/entries/list' },
+			querySelector: () => tbody
+		}
+	}
+	globalThis.fetch = async () => ({ ok: false, status: 503, text: () => assert.fail('An error page is not feed data') })
+	try {
+		await assert.rejects(feed.feed(), /503/)
+	}
+	finally {
+		globalThis.fetch = originalFetch
 	}
 })
 
@@ -94,7 +113,7 @@ test('feed sends declared fields with exact, prefix and suffix selectors', async
 	globalThis.document = { createElement: () => ({ querySelector: () => null }) }
 	globalThis.fetch = async (url, init) => {
 		calls.push({ init, url: new URL(url) })
-		return { text: async () => '' }
+		return { ok: true, text: async () => '' }
 	}
 	try {
 		const feed = new TableFeed()

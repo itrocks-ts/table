@@ -86,6 +86,81 @@ try {
 		await page.close()
 	}
 
+	const page = await browser.newPage()
+	await page.goto(`http://127.0.0.1:${server.address().port}/`)
+	await page.addStyleTag({ content: `
+		table { background: #dce7e0; border-spacing: 2px; display: block; overflow: auto; width: 480px }
+		th, td { height: 35px }
+	` })
+	await page.evaluate(async () => {
+		const { Table } = await import('/table/table.js')
+		const { TableColumnReorder } = await import('/table/column-reorder.js')
+		const { TableFreeze } = await import('/table/freeze.js')
+		const { TableFreezeInheritBackground } = await import('/table/freeze/inherit-background.js')
+		new Table(document.querySelector('table'), {
+			plugins: [TableColumnReorder, TableFreeze, TableFreezeInheritBackground]
+		})
+	})
+	const frozen = () => page.locator('tbody td').evaluateAll(cells => cells.filter(cell => {
+		const style = getComputedStyle(cell)
+		return (style.position === 'sticky') && (style.boxShadow !== 'none')
+	}).map(cell => cell.textContent))
+	const identity = await page.getByRole('columnheader', { name: 'Identity' }).boundingBox()
+	const name     = await page.getByRole('columnheader', { name: 'Name' }).boundingBox()
+	assert.deepEqual(await frozen(), ['Select', 'Identity'])
+	await page.mouse.move(identity.x + (identity.width / 2), identity.y + (identity.height / 2))
+	await page.mouse.down()
+	await page.mouse.move(name.x + (name.width / 2), name.y + (name.height / 2), { steps: 5 })
+	await page.waitForFunction(() => document.querySelector('thead tr').cells[2].textContent === 'Identity')
+	assert.deepEqual(await frozen(), ['Select'], 'Only the remaining frozen column retains the background')
+	await page.keyboard.press('Escape')
+	await page.mouse.up()
+	assert.deepEqual(await frozen(), ['Select', 'Identity'], 'Cancelling the move restores both frozen backgrounds')
+	const last = await page.getByRole('columnheader', { name: 'Value' }).boundingBox()
+	await page.mouse.move(identity.x + (identity.width / 2), identity.y + (identity.height / 2))
+	await page.mouse.down()
+	await page.mouse.move(last.x + 10, last.y + (last.height / 2), { steps: 5 })
+	await page.mouse.up()
+	const rightInsets = await page.locator('table').evaluate(table => {
+		const rightInset = () => table.getBoundingClientRect().right - table.tHead.rows[0].cells[3].getBoundingClientRect().right
+		table.scrollLeft = 0
+		const initial = rightInset()
+		table.scrollLeft = table.scrollWidth
+		return { header: table.tHead.rows[0].cells[3].textContent, initial, scrolled: rightInset() }
+	})
+	assert.equal(rightInsets.header, 'Identity')
+	assert.equal(rightInsets.initial, 2)
+	assert.equal(rightInsets.scrolled, rightInsets.initial)
+	await page.close()
+	console.log('PASS frozen columns and their background follow a live column reorder, rollback and right-edge drop')
+
+	const touchPage = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 820 } })
+	await touchPage.goto(`http://127.0.0.1:${server.address().port}/`)
+	await touchPage.addStyleTag({ content: `
+		table { display: block; overflow: auto; width: 365px }
+		th, td { height: 35px; min-width: 100px }
+	` })
+	await touchPage.evaluate(async () => {
+		const { Table } = await import('/table/table.js')
+		const { TableColumnResize } = await import('/table/column-resize.js')
+		new Table(document.querySelector('table'), { plugins: [TableColumnResize] })
+	})
+	const touchHeader = touchPage.getByRole('columnheader', { name: 'Name' })
+	const touchBounds = await touchHeader.boundingBox()
+	const touch       = await touchPage.context().newCDPSession(touchPage)
+	const edge        = { x: touchBounds.x + touchBounds.width - 3, y: touchBounds.y + (touchBounds.height / 2) }
+	await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [edge] })
+	for (let step = 1; step <= 8; step ++) {
+		await touch.send('Input.dispatchTouchEvent', {
+			type: 'touchMove', touchPoints: [{ x: edge.x - (step * 8), y: edge.y }]
+		})
+	}
+	await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+	assert.ok((await touchHeader.boundingBox()).width < touchBounds.width)
+	assert.equal(await touchPage.locator('table').evaluate(table => table.scrollLeft), 0)
+	await touchPage.close()
+	console.log('PASS the standalone resize plugin supports a horizontal touch drag')
+
 	for (const zoom of [.999, 1.1]) {
 		const page = await browser.newPage()
 		await page.goto(`http://127.0.0.1:${server.address().port}/`)

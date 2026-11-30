@@ -6,23 +6,47 @@ import { TableFreeze } from '../freeze.js'
 export class TableFreezeInheritBackground extends TableFreeze
 {
 	tableStyle!: CSSStyleDeclaration
+	private rule = ''
 
 	init()
 	{
+		const freeze = this.of.plugins.TableFreeze
 		this.tableStyle = getComputedStyle(this.of.element)
 
+		if (freeze instanceof TableFreeze) {
+			const init = freeze.init
+			freeze.init = () => {
+				init.call(freeze)
+				this.applyBackground(freeze.leftColumnCount, freeze.rightColumnCount)
+			}
+			this.of.onReset.push(() => { freeze.init = init })
+			if (!freeze.columns) return
+			this.applyBackground(freeze.leftColumnCount, freeze.rightColumnCount)
+		}
+		else {
+			this.applyBackground(0, 0)
+		}
+	}
+
+	private applyBackground(leftColumnCount: number, rightColumnCount: number)
+	{
+		const table    = this.of
+		const previous = table.styleSheet.indexOf(this.rule)
+		if (previous !== -1) {
+			table.styleSheet.splice(previous, 1)
+		}
+		this.rule = ''
 		if (this.tableStyle.borderCollapse !== 'separate') return
-		const table = this.of
 
 		if (this.tableStyle.backgroundColor.replaceAll(' ', '').endsWith(',0)')) return
 		const borderSpacing = parseFloat(this.tableStyle.borderSpacing)
 		if (!borderSpacing) return
 
-		let selectors = []
-		for (let child = 1; child <= this.leftColumnCount; child ++) {
+		const selectors: string[] = []
+		for (let child = 1; child <= leftColumnCount; child ++) {
 			selectors.push(`${table.selector} > tbody > tr > :nth-child(${child})`)
 		}
-		for (let child = 1; child <= this.rightColumnCount; child ++) {
+		for (let child = 1; child <= rightColumnCount; child ++) {
 			selectors.push(`${table.selector} > tbody > tr > :nth-last-child(${child})`)
 		}
 		if (table.element.tFoot?.rows.length) {
@@ -33,11 +57,12 @@ export class TableFreezeInheritBackground extends TableFreeze
 		}
 
 		if (!selectors.length) return
-		table.styleSheet.push(`
+		this.rule = `
 			${selectors.join(', ')} {
 				box-shadow: 0 0 0 ${borderSpacing}px ${this.tableStyle.backgroundColor};
 			}
-		`)
+		`
+		table.styleSheet.push(this.rule)
 	}
 
 }

@@ -1,6 +1,7 @@
 import { Plugin }             from '../../plugin/plugin.js'
 import { PluginOptions }      from '../../plugin/plugin.js'
 import { notifyColumnChange } from './column-change.js'
+import { TableFreeze }        from './freeze.js'
 import { Table }              from './table.js'
 
 export type ColumnDragOptions = { adding?: boolean; onReveal?(): void; removal?: boolean }
@@ -258,6 +259,15 @@ export class TableColumnReorder extends Plugin<Table, TableColumnReorderOptions>
 		if (columns[index]) {
 			const target = columns[targetIndex]
 			after ? target.after(columns[index]) : target.before(columns[index])
+		}
+		const freeze = this.of.plugins?.TableFreeze
+		if (
+			(freeze instanceof TableFreeze)
+			&& ((Math.min(index, targetIndex) <= freeze.leftColumnCount)
+				|| (Math.max(index, targetIndex) >= (this.triggerRow().cells.length - 1 - freeze.rightColumnCount)))
+		) {
+			freeze.refresh()
+			this.of.refreshStyleSheets()
 		}
 	}
 
