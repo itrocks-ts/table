@@ -27,13 +27,14 @@ type Preview = { editor: Editor; addLocation?: () => Promise<'added' | 'existing
 Prism.manual = true
 
 const selectable = Object.keys(catalog).filter(name => !catalog[name].when)
+const selection = new URLSearchParams(location.search).get('plugins')?.split(',')
 
 const addLocation    = document.querySelector<HTMLButtonElement>('#add-location')!
 const copyButton     = document.querySelector<HTMLButtonElement>('#copy')!
 const copyStatus     = document.querySelector<HTMLElement>('#copy-status')!
 const dialog         = document.querySelector<HTMLDialogElement>('#equipment-record')!
 const error          = document.querySelector<HTMLElement>('#preview-error')!
-const explicit       = new Set(selectable)
+const explicit       = new Set(selection ? selectable.filter(name => selection.includes(name)) : selectable)
 const feedStatus     = document.querySelector<HTMLElement>('#feed-status')!
 const options        = new Map<string, PluginOption>()
 const reset          = document.querySelector<HTMLButtonElement>('#reset')!
@@ -42,6 +43,10 @@ const rowCount       = document.querySelector<HTMLElement>('#row-count')!
 const source         = document.querySelector<HTMLElement>('#source-code')!
 const sourceLanguage = document.querySelector<HTMLButtonElement>('#source-language')!
 const toggle         = document.querySelector<HTMLInputElement>('#toggle-plugins')!
+const variantLink    = document.querySelector<HTMLAnchorElement>('#variant-link')!
+const variantStatus  = document.querySelector<HTMLElement>('#variant-status')!
+
+let variantFeedback: Animation | undefined
 
 let   active   = activePlugins(explicit)
 let   partialSelection: ReadonlySet<string> | undefined
@@ -138,6 +143,7 @@ function createOptions()
 			else if (!explicit.delete(name)) {
 				explicit.add(name)
 			}
+			updateVariant(true)
 			void update()
 		})
 		options.set(name, { badge, children, description, input, item })
@@ -187,7 +193,7 @@ function fitFeedRows(rows: HTMLTableRowElement[])
 
 function refreshControls()
 {
-	const count    = table.tBodies[0].rows.length
+	const count    = (active.has('TableFeed') && table.dataset.feed) ? 16 : table.tBodies[0].rows.length
 	const location = table.tHead!.querySelector('[data-column-id="location"]')
 	addLocation.hidden       = !preview?.addLocation
 	addLocation.textContent  = location ? 'Show Location' : 'Add Location'
@@ -204,7 +210,6 @@ function showFeedStatus(status: '' | 'loading' | 'error')
 		(status === 'error')   ? 'More items could not be loaded.' :
 		''
 	retryFeed.hidden = status !== 'error'
-	rowCount.hidden  = status !== ''
 }
 
 function showRecord(reference: string)
@@ -257,7 +262,44 @@ function togglePlugins()
 	for (const name of selection) {
 		explicit.add(name)
 	}
+	updateVariant(true)
 	void update()
+}
+
+function updateVariant(syncLocation = false)
+{
+	const plugins = [...explicit].sort().join(',')
+	const url     = new URL(variantLink.href)
+	url.searchParams.set('plugins', plugins)
+	variantLink.href = url.href
+	if (!syncLocation) return
+
+	const page = new URL(location.href)
+	page.searchParams.set('plugins', plugins)
+	history.replaceState(history.state, '', page)
+	window.frameElement?.dispatchEvent(new CustomEvent('demo-variant', {
+		detail: { hash: url.hash, search: page.search }
+	}))
+}
+
+async function copyVariant(event: MouseEvent)
+{
+	if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+	event.preventDefault()
+	let message
+	try {
+		await navigator.clipboard.writeText(variantLink.href)
+		message = 'Link copied'
+	}
+	catch {
+		message = 'Could not copy the link'
+	}
+	variantFeedback?.cancel()
+	variantStatus.textContent = message
+	variantFeedback = variantStatus.animate([{ opacity: 1 }, { opacity: 0 }], {
+		delay: 3000, duration: 180, fill: 'both'
+	})
+	variantFeedback.onfinish = () => { variantStatus.textContent = '' }
 }
 
 async function update(restore = false)
@@ -412,4 +454,6 @@ sourceLanguage.addEventListener('click', () => {
 
 createOptions()
 toggle.addEventListener('change', togglePlugins)
+variantLink.addEventListener('click', copyVariant)
+updateVariant()
 void update()
