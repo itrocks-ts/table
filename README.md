@@ -64,7 +64,7 @@ npm ci
 npm run build
 ```
 
-Open `demo/` through your existing HTTP server. You can also serve `demo/dist/` on its own as a static site.
+The build takes its sources from `demo/src/`. Serve `demo/dist/` as a static site with your HTTP server.
 For a local preview server, run `npm start` from `demo/` and open the printed URL.
 
 ### Form controls in cells

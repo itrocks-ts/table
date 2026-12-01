@@ -54,5 +54,5 @@
 	"scripts": {
 		"build": "tsc && sass --no-source-map src/column-add.scss:column-add.css src/column-resize.scss:column-resize.css && node ../prepare-module/prepare-module.js"
 	},
-	"version": "0.14.2"
+	"version": "0.14.3"
 }
