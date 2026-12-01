@@ -54,7 +54,8 @@ const table   = tableByElement(element)
 ### Interactive demo
 
 The [workshop inventory](demo/) lets you enable each built-in plugin, try it on the same table and copy the
-corresponding JavaScript or TypeScript configuration.
+corresponding JavaScript, TypeScript or HTML example.
+The code language stays in the browser and is shared with the Sync and edit-components demos on the same origin.
 
 Install the demo dependencies and build its assets from the package root.
 

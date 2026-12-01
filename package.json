@@ -56,5 +56,5 @@
 		"build:demo": "npm --prefix demo run build",
 		"start:demo": "npm --prefix demo start"
 	},
-	"version": "0.14.5"
+	"version": "0.15.0"
 }

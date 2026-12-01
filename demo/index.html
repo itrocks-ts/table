@@ -195,12 +195,23 @@
 				<section class="panel source" aria-labelledby="source-title">
 					<header>
 						<h2 id="source-title">Source code</h2>
+						<span id="source-file" class="source-file">table.js</span>
 						<div class="source-controls">
-							<button id="source-language" type="button" role="switch" aria-checked="false"
-								aria-label="Show TypeScript" disabled>
-								<span aria-hidden="true">JS</span>
-								<span aria-hidden="true">TS</span>
-							</button>
+							<fieldset id="source-language" disabled>
+								<legend class="visually-hidden">Programming language</legend>
+								<label>
+									<input checked class="visually-hidden" name="language" type="radio" value="js">
+									<span>JS</span>
+								</label>
+								<label>
+									<input class="visually-hidden" name="language" type="radio" value="ts">
+									<span>TS</span>
+								</label>
+								<label>
+									<input class="visually-hidden" name="language" type="radio" value="html">
+									<span>HTML</span>
+								</label>
+							</fieldset>
 							<button id="copy" type="button" disabled>Copy</button>
 						</div>
 					</header>
