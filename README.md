@@ -64,7 +64,8 @@ npm ci
 npm run build
 ```
 
-The build takes its sources from `demo/src/`. Serve `demo/dist/` as a static site with your HTTP server.
+The build takes its sources from `demo/src/` and writes the assets to `demo/dist/`.
+Open `demo/` through your HTTP server.
 For a local preview server, run `npm start` from `demo/` and open the printed URL.
 
 ### Form controls in cells

@@ -55,7 +55,6 @@ const browser = await context({
 })
 
 mkdirSync('dist', { recursive: true })
-copyFileSync('src/index.html', 'dist/index.html')
 copyFileSync('src/feed.html', 'dist/feed.html')
 for (const [source, target] of [
 	['src/demo.scss', 'demo.css'],
@@ -67,7 +66,7 @@ for (const [source, target] of [
 copyFileSync(resolve('node_modules/prismjs/LICENSE'), 'dist/prism-license.txt')
 
 if (process.argv.includes('--serve')) {
-	const { port } = await browser.serve({ host: '127.0.0.1', servedir: 'dist' })
+	const { port } = await browser.serve({ host: '127.0.0.1', servedir: '.' })
 	console.log(`http://127.0.0.1:${port}/`)
 }
 else {
