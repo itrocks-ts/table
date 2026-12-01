@@ -52,7 +52,9 @@
 		"url": "git+https://github.com/itrocks-ts/table.git"
 	},
 	"scripts": {
-		"build": "tsc && sass --no-source-map src/column-add.scss:column-add.css src/column-resize.scss:column-resize.css && node ../prepare-module/prepare-module.js"
+		"build": "tsc && sass --no-source-map src/column-add.scss:column-add.css src/column-resize.scss:column-resize.css && node ../prepare-module/prepare-module.js",
+		"build:demo": "npm --prefix demo run build",
+		"start:demo": "npm --prefix demo start"
 	},
-	"version": "0.14.4"
+	"version": "0.14.5"
 }

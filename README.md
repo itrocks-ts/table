@@ -56,17 +56,17 @@ const table   = tableByElement(element)
 The [workshop inventory](demo/) lets you enable each built-in plugin, try it on the same table and copy the
 corresponding JavaScript or TypeScript configuration.
 
-Build the demo from a source checkout.
+Install the demo dependencies and build its assets from the package root.
 
 ```sh
-cd demo
-npm ci
-npm run build
+npm --prefix demo ci
+npm run build:demo
 ```
 
 The build takes its sources from `demo/src/` and writes the assets to `demo/dist/`.
 Open `demo/` through your HTTP server.
-For a local preview server, run `npm start` from `demo/` and open the printed URL.
+For a local preview server, run `npm run start:demo` from the package root and open the printed URL.
+From `demo/`, use `npm run build` and `npm start`.
 
 ### Form controls in cells
 
