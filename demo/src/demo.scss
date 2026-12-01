@@ -46,15 +46,23 @@ button {
 
 .intro {
 	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
 	gap: .5rem 1rem;
+	grid-template-columns: max-content minmax(0, 1fr) max-content;
 	margin-block-end: .75rem;
 
 	h1 {
 		font-size: clamp(1.5rem, 3vw, 2rem);
 		font-weight: 750;
 		letter-spacing: -.065em;
+	}
+
+	.subtitle {
+		color: var(--muted);
+		font-size: .875rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	a {
@@ -65,7 +73,6 @@ button {
 	}
 
 	.variant {
-		margin-inline-start: auto;
 		position: relative;
 	}
 
